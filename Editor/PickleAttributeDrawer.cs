@@ -204,8 +204,17 @@ namespace Pickle.Editor
                     if (array == null)
                     {
                         Type type = arrayLike.GetType();
-                        if (type.IsGenericType && type.GetGenericTypeDefinition().IsAssignableFrom(typeof(List<>)))
-                            array = type.GetField("_items", FLAGS_ALL)?.GetValue(arrayLike) as System.Array;
+                        FieldInfo listItemsField = null;
+
+                        while (type != null && listItemsField == null)
+                        {
+                            // This field is declared on List<>
+                            listItemsField = type.GetField("_items", FLAGS_ALL);
+                            type = type.BaseType;
+                        }
+
+                        if (listItemsField != null)
+                            array = listItemsField.GetValue(arrayLike) as System.Array;
 
                         if (array == null)
                             return null;
